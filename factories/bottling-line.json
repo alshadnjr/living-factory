@@ -1,0 +1,14 @@
+{
+  "id": "bottling",
+  "name": "Bottling line",
+  "product": "bottle",
+  "speed": 120,
+  "machines": [
+    { "id": "filler", "name": "Filler", "kind": "filler", "normal": { "heat": 46, "vibration": 1.8, "power": 5.5 } },
+    { "id": "capper", "name": "Capper", "kind": "capper", "normal": { "heat": 52, "vibration": 2.4, "power": 3.2 } },
+    { "id": "labeller", "name": "Labeller", "kind": "labeller", "normal": { "heat": 44, "vibration": 1.5, "power": 2.1 } },
+    { "id": "conveyor", "name": "Conveyor", "kind": "conveyor", "normal": { "heat": 49, "vibration": 2.0, "power": 4.0 } },
+    { "id": "packer", "name": "Packer", "kind": "packer", "normal": { "heat": 55, "vibration": 3.1, "power": 6.8 } },
+    { "id": "palletiser", "name": "Palletiser", "kind": "palletiser", "normal": { "heat": 58, "vibration": 2.8, "power": 9.4 } }
+  ]
+}

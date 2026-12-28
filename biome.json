@@ -1,0 +1,6 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
+  "files": { "includes": ["**", "!**/dist", "!**/score.json", "!factories"] },
+  "formatter": { "indentStyle": "space", "lineWidth": 200 },
+  "linter": { "rules": { "style": { "noNonNullAssertion": "off" } } }
+}

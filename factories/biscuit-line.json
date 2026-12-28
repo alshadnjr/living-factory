@@ -1,0 +1,13 @@
+{
+  "id": "biscuits",
+  "name": "Biscuit line",
+  "product": "disc",
+  "speed": 90,
+  "machines": [
+    { "id": "mixer", "name": "Dough mixer", "kind": "tank", "normal": { "heat": 41, "vibration": 2.9, "power": 11 } },
+    { "id": "stamp", "name": "Stamping press", "kind": "press", "normal": { "heat": 54, "vibration": 4.2, "power": 7.5 } },
+    { "id": "oven", "name": "Oven", "kind": "oven", "normal": { "heat": 190, "vibration": 0.9, "power": 38 } },
+    { "id": "camera", "name": "Camera check", "kind": "inspector", "normal": { "heat": 36, "vibration": 0.6, "power": 0.8 } },
+    { "id": "arm", "name": "Packing robot", "kind": "robot", "normal": { "heat": 57, "vibration": 2.2, "power": 4.6 } }
+  ]
+}

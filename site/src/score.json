@@ -1,0 +1,83 @@
+{
+  "bottling": {
+    "trials": 3000,
+    "right": 2939,
+    "table": {
+      "overheating": {
+        "overheating": 486,
+        "drift": 14
+      },
+      "bearing": {
+        "bearing": 498,
+        "drift": 2
+      },
+      "jam": {
+        "jam": 499,
+        "false alarm": 1
+      },
+      "stuck": {
+        "stuck": 499,
+        "drift": 1
+      },
+      "drift": {
+        "drift": 469,
+        "bearing": 20,
+        "overheating": 11
+      },
+      "none": {
+        "none": 488,
+        "drift": 12
+      }
+    },
+    "wrongMachine": 0,
+    "wait": {
+      "overheating": 28,
+      "bearing": 14,
+      "jam": 11,
+      "stuck": 18,
+      "drift": 39
+    }
+  },
+  "biscuits": {
+    "trials": 3000,
+    "right": 2908,
+    "table": {
+      "overheating": {
+        "overheating": 483,
+        "drift": 15,
+        "false alarm": 2
+      },
+      "bearing": {
+        "bearing": 498,
+        "drift": 2
+      },
+      "jam": {
+        "jam": 500
+      },
+      "stuck": {
+        "stuck": 499,
+        "drift": 1
+      },
+      "drift": {
+        "drift": 467,
+        "bearing": 20,
+        "overheating": 11,
+        "false alarm": 1,
+        "unsure": 1
+      },
+      "none": {
+        "none": 465,
+        "drift": 34,
+        "false alarm": 1
+      }
+    },
+    "wrongMachine": 4,
+    "wait": {
+      "overheating": 28,
+      "bearing": 13,
+      "jam": 11,
+      "stuck": 18,
+      "drift": 39
+    }
+  }
+}

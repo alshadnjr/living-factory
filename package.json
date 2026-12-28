@@ -1,0 +1,60 @@
+{
+  "name": "living-factory",
+  "version": "0.1.0",
+  "description": "See your factory live in 3D, and ask it what's wrong.",
+  "keywords": [
+    "digital-twin",
+    "iot",
+    "mqtt",
+    "threejs",
+    "manufacturing",
+    "predictive-maintenance",
+    "agent-skill"
+  ],
+  "homepage": "https://alshadnjr.github.io/living-factory/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alshadnjr/living-factory.git"
+  },
+  "bugs": "https://github.com/alshadnjr/living-factory/issues",
+  "license": "MIT",
+  "author": "Alshadh",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "bin": {
+    "living-factory": "dist/node/cli.js"
+  },
+  "files": [
+    "dist",
+    "factories"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.node.json && vite build site",
+    "prepare": "npm run build",
+    "dev": "vite site",
+    "check": "tsc --noEmit && biome check .",
+    "test": "node --test test/*.test.ts",
+    "test:browser": "playwright test",
+    "score": "node src/record.ts"
+  },
+  "dependencies": {
+    "mqtt": "^5.18.1"
+  },
+  "devDependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@axe-core/playwright": "^4.14.1",
+    "@biomejs/biome": "^2.6.12",
+    "@fontsource-variable/archivo": "^6.0.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
+    "aedes": "^2.2.1",
+    "gsap": "^3.15.1",
+    "lenis": "^1.3.32",
+    "three": "^0.188.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}
