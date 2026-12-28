@@ -21,6 +21,8 @@ const AGREE = 5;
 /** One reading on its own gets this long for the others to follow, because heat is slow. */
 const PATIENCE = 22;
 const STUCK = 14;
+/** Once something is found, this many readings must say otherwise before the answer changes. Noise does not get to. */
+const HOLD = 15;
 export const BACKING = 0.4;
 /** Smaller changes than these are ordinary, however steady the sensor is. */
 const SMALLEST: Record<Sensor, number> = { heat: 0.06, vibration: 0.15, power: 0.055, speed: 0.07 };
@@ -35,7 +37,7 @@ export class Checker {
   private tick = 0;
   private pace: Record<Sensor, number> = { heat: 1, vibration: 1, power: 1, speed: 1 };
   /** What each machine looks like now, for how long, and since when it was not normal. */
-  private state: { key: string; count: number; since: number }[];
+  private state: { key: string; count: number; since: number; said?: Pick<Finding, "cause" | "sensor" | "since"> }[];
 
   constructor(factory: Factory) {
     this.factory = factory;
@@ -134,10 +136,11 @@ export class Checker {
       const verdict = this.judge(readings);
       const state = this.state[machine] as (typeof this.state)[number];
       const key = verdict ? `${verdict.cause}/${verdict.sensor ?? ""}` : "";
-      if (key !== state.key) this.state[machine] = { key, count: 1, since: state.key && key ? state.since : this.tick };
+      if (key !== state.key) Object.assign(state, { key, count: 1, since: state.key && key ? state.since : this.tick });
       else state.count += 1;
-      const { count, since } = this.state[machine] as (typeof this.state)[number];
-      if (verdict && count >= AGREE + verdict.patience) findings.push({ machine, cause: verdict.cause, sensor: verdict.sensor, readings, since });
+      const needed = (verdict ? AGREE + verdict.patience : 0) + (state.said ? HOLD : 0);
+      if (state.count >= needed) state.said = verdict ? { cause: verdict.cause, sensor: verdict.sensor, since: state.since } : undefined;
+      if (state.said) findings.push({ machine, readings, ...state.said });
     });
     // A machine that has stopped explains more than a warm motor, and a machine more than a sensor.
     const weight: Record<Cause, number> = { jam: 0, bearing: 1, overheating: 2, silent: 3, stuck: 4, drift: 5, unsure: 6 };

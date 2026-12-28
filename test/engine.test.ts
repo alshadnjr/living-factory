@@ -6,7 +6,7 @@ import { Checker, LEARN } from "../src/check.ts";
 import { type Factory, readFactory, SENSORS } from "../src/factory.ts";
 import { Line } from "../src/line.ts";
 import { score } from "../src/score.ts";
-import type { Fault } from "../src/sim.ts";
+import { type Fault, random, randomFault } from "../src/sim.ts";
 
 const load = (name: string) => {
   const read = readFactory(JSON.parse(readFileSync(new URL(`../factories/${name}.json`, import.meta.url), "utf8")));
@@ -46,6 +46,31 @@ test("each of the five problems gets the right cause, on the right machine", () 
     [{ kind: "drift", machine: 1, sensor: "heat", direction: 1 }, "The capper looks fine. Its heat sensor is drifting."],
   ];
   for (const [fault, headline] of cases) assert.equal(whatsWrong(broken(fault).now).headline, headline);
+});
+
+test("a problem that was found is not forgotten while it lasts, and is dropped when it ends", () => {
+  let changed = 0;
+  const kinds = ["overheating", "bearing", "jam", "stuck", "drift"] as const;
+  for (const kind of kinds) {
+    for (let seed = 1; seed <= 30; seed++) {
+      const fault = { ...randomFault(factory, kind, random(seed)), strength: 1 };
+      const line = new Line(factory, { simulate: true, seed });
+      line.break(fault);
+      let found = false;
+      for (let i = 0; i < 400; i++) {
+        line.step();
+        found ||= line.findings.length > 0;
+        if (found) assert.ok(line.findings.length, `${kind}, seed ${seed}, reading ${i}`);
+      }
+      const top = line.findings[0];
+      if (top?.cause !== kind || top.machine !== fault.machine) changed++;
+      if (kind !== "bearing" || seed > 3) continue;
+      line.sim?.repair();
+      for (let i = 0; i < 150; i++) line.step();
+      assert.deepEqual(line.findings, []);
+    }
+  }
+  assert.ok(changed <= 8, `${changed} of 150 ended on the wrong answer`);
 });
 
 test("a jam does not get its neighbours blamed", () => {
