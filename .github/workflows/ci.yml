@@ -44,22 +44,6 @@ jobs:
           npx living-factory check
           npx living-factory score > /dev/null
 
-  # On its own, because GitHub can keep a Mac waiting for hours and the website doesn't depend on it.
-  mac:
-    name: Checker and command (macos-latest, Node 24)
-    runs-on: macos-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npm test
-
   website:
     name: Website (${{ matrix.browser }})
     runs-on: ubuntu-latest
