@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Living Factory: ask your factory what's wrong</title>
+    <meta name="description" content="A production line, live in 3D. Break a machine, ask what's wrong, and get a plain answer with the readings that prove it. Works with real sensors over MQTT." />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self' https://api.anthropic.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'" />
+    <meta property="og:title" content="Living Factory" />
+    <meta property="og:description" content="Break a machine. Ask what's wrong. See the readings that prove it." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://alshadnjr.github.io/living-factory/" />
+    <meta property="og:image" content="https://alshadnjr.github.io/living-factory/social.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#b9c7bd" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <script src="./theme.js"></script>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <a class="skip" href="#floor">Skip to the factory</a>
+    <div id="scene" aria-hidden="true"><canvas id="world"></canvas><div id="names"></div></div>
+
+    <header class="bar" id="bar">
+      <a class="mark" href="#top" aria-label="Living Factory, back to top">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26V13l7 5v-5l7 5V6h10v20z" /></svg>
+        <span>Living Factory</span>
+      </a>
+      <nav aria-label="Sections">
+        <a href="#floor">Try it</a>
+        <a href="#how">How it knows</a>
+        <a href="#score">Score</a>
+        <a href="#yours">Your factory</a>
+        <a href="https://github.com/alshadnjr/living-factory">GitHub</a>
+      </nav>
+      <button class="flat" id="shift" type="button"><span class="dial" aria-hidden="true"></span><span id="shift-name">Night shift</span></button>
+      <button class="flat" id="open-commands" type="button" aria-haspopup="dialog"><span>Menu</span> <kbd>Ctrl K</kbd></button>
+    </header>
+
+    <main id="top">
+      <section class="hero" data-world="hero">
+        <div class="hero-text">
+          <h1 id="title">Ask your factory what's wrong.</h1>
+          <p class="rise">See a production line live in 3D. When something breaks, ask. You get a plain answer, with the readings that prove it.</p>
+          <div class="actions rise">
+            <button class="push" id="hero-break" type="button" data-magnetic><span>Break something</span></button>
+            <a class="link" href="https://github.com/alshadnjr/living-factory">Star it on GitHub</a>
+          </div>
+        </div>
+        <p class="hero-note rise" id="hero-note">A simulated bottling line. Time runs four times faster here.</p>
+      </section>
+
+      <section class="floor" id="floor" data-world="floor" aria-labelledby="floor-title">
+        <div class="stage" id="stage"></div>
+        <div class="breakers" id="breakers">
+          <h2 id="floor-title">Break something</h2>
+          <div class="switches" id="switches" role="group" aria-labelledby="floor-title"></div>
+        </div>
+
+        <div class="panel" id="panel">
+          <p class="line-name"><span id="line-name">Bottling line</span><span id="source">Simulated readings</span></p>
+
+          <div class="answer" id="answer" data-verdict="fine" aria-live="polite">
+            <p class="headline" id="headline">All machines are running well.</p>
+            <p id="why">Break one, then ask what's wrong.</p>
+            <p id="next" hidden></p>
+            <p class="truth" id="truth" hidden></p>
+          </div>
+
+          <div class="questions">
+            <button class="push" id="ask-main" type="button"><span>What's wrong?</span></button>
+            <div class="chips" id="follow" role="group" aria-label="More questions"></div>
+          </div>
+
+          <div class="tabs" id="tabs" role="group" aria-label="Machines"></div>
+          <div class="readings" id="readings" role="group" aria-label="Readings"></div>
+
+          <form id="ask" class="ask" autocomplete="off">
+            <label for="question">Or ask in your own words</label>
+            <div class="field"><input id="question" type="text" maxlength="300" placeholder="How is the packer?" enterkeyhint="send" /><button class="flat" type="submit">Ask</button></div>
+          </form>
+
+          <details class="key">
+            <summary>Any question, with your own Claude key</summary>
+            <p>The answers above are prepared sentences, filled in with the live readings. No AI is used. Add a Claude API key and other questions go to Claude, straight from this tab.</p>
+            <label for="key">Claude API key</label>
+            <input id="key" type="password" autocomplete="off" spellcheck="false" />
+            <p class="small">The key stays in this tab's memory and is gone when you close it. Your Claude account pays for each question.</p>
+          </details>
+        </div>
+      </section>
+
+      <section class="how" id="how" data-world="how" aria-labelledby="how-title">
+        <div class="how-pin">
+          <div class="how-panel">
+          <div class="how-text">
+            <h2 id="how-title">Is it the machine, or only the sensor?</h2>
+            <ol class="steps">
+              <li>
+                <h3>The capper's heat is climbing.</h3>
+                <p>An ordinary alarm goes off here, and someone stops the line.</p>
+              </li>
+              <li>
+                <h3>Nothing else moved. <em>It's the sensor.</em></h3>
+                <p>A hot motor also pulls more power and slows down. This one does neither, so the line can keep running.</p>
+              </li>
+              <li>
+                <h3>Now three move together. <em>It's the machine.</em></h3>
+                <p>Heat and power go up while speed goes down. A broken sensor can't do that.</p>
+              </li>
+            </ol>
+          </div>
+          <div class="gauges" id="gauges" aria-hidden="true">
+            <div class="gauge"><i></i><b>Heat</b></div>
+            <div class="gauge"><i></i><b>Vibration</b></div>
+            <div class="gauge"><i></i><b>Power</b></div>
+            <div class="gauge"><i></i><b>Speed</b></div>
+          </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="score" id="score" aria-labelledby="score-title">
+        <div class="wrap">
+          <div class="score-head">
+            <h2 id="score-title">We tested it 3,000 times.</h2>
+            <p class="total"><strong id="score-right"></strong> <span id="score-of"></span></p>
+          </div>
+          <div class="chips dark" id="score-lines" role="group" aria-label="Which line"></div>
+          <table>
+            <caption class="hidden">What broke, and what the checker answered</caption>
+            <thead><tr><th scope="col">What broke</th><th scope="col">Answered right</th><th scope="col">What it said when it was wrong</th></tr></thead>
+            <tbody id="score-rows"></tbody>
+          </table>
+          <p class="fine">These are simulated problems, and only the first answer counts. In two of every five runs, someone also slows the line down, to try to fool the checker. A real factory will be harder. <a href="https://github.com/alshadnjr/living-factory#the-score">Run the same test yourself</a>.</p>
+        </div>
+      </section>
+
+      <section class="yours" id="yours" aria-labelledby="yours-title">
+        <div class="wrap">
+          <h2 id="yours-title">Now with your factory.</h2>
+          <div class="ways">
+            <article>
+              <h3>Describe it</h3>
+              <p>Add the skill to Claude Code or Codex. Then write what your line does, in your own words.</p>
+              <div class="code"><code>npx skills add alshadnjr/living-factory</code><button class="flat copy" type="button">Copy</button></div>
+              <p class="say">“We make biscuits: a mixer, a cutter, an oven, a camera and a robot that fills boxes.”</p>
+            </article>
+            <article>
+              <h3>Connect it</h3>
+              <p>Real sensors can send their readings over MQTT, which most factory gateways speak. It only listens. It never controls a machine.</p>
+              <div class="code"><code>npx github:alshadnjr/living-factory run factory.json --mqtt mqtt://localhost</code><button class="flat copy" type="button">Copy</button></div>
+            </article>
+            <article>
+              <h3>Open it</h3>
+              <p>A factory is one small file. Open yours here, or look at another line. The file stays on your computer.</p>
+              <div class="row">
+                <button class="push" id="open-file" type="button"><span>Open a file</span></button>
+                <button class="flat" id="other-line" type="button">Show the biscuit line</button>
+              </div>
+              <input id="file" type="file" accept="application/json,.json" hidden />
+              <div id="file-problems" role="alert"></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="end" data-world="end">
+        <h2 id="end-title">Go on. Break it.</h2>
+        <div class="actions"><button class="push" id="end-break" type="button" data-magnetic><span>Break something</span></button></div>
+      </section>
+    </main>
+
+    <footer>
+      <p>Living Factory is free and open source, under the MIT licence.</p>
+      <p><a href="https://github.com/alshadnjr/living-factory">Code</a> <a href="https://github.com/alshadnjr/living-factory/issues">Report a problem</a> <a href="https://github.com/alshadnjr">Made by Alshadh</a></p>
+    </footer>
+
+    <dialog id="commands" aria-label="Menu">
+      <input id="command-input" type="text" role="combobox" aria-expanded="true" aria-controls="command-list" aria-autocomplete="list" placeholder="What do you want to do?" aria-label="Search the menu" autocomplete="off" />
+      <ul id="command-list" role="listbox" aria-label="Menu"></ul>
+    </dialog>
+    <p id="toast" role="status"></p>
+    <noscript><p class="noscript">The factory needs JavaScript. The code and pictures are on <a href="https://github.com/alshadnjr/living-factory">GitHub</a>.</p></noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
