@@ -45,7 +45,7 @@ export class Control {
   private ticks = 0;
   private foundAfter = 0;
   private asked = false;
-  private rng = random(Date.now());
+  private rng = random(Math.random() * 1e9);
   private rows: Record<Sensor, { row: HTMLElement; path: SVGPathElement; now: HTMLElement; normal: HTMLElement }>;
   private question = 0;
 

@@ -597,7 +597,7 @@ input::placeholder {
 .tabs button[data-found]::before {
   content: "";
   position: absolute;
-  top: 0.35rem;
+  top: 0.15rem;
   left: 0;
   width: 0.6rem;
   height: 0.6rem;
@@ -1095,6 +1095,20 @@ dialog li.none {
   .panel {
     padding: 1.25rem var(--gutter) 2.5rem;
     min-height: 0;
+  }
+  .switches {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: calc(var(--gutter) * -1);
+    padding: 4px var(--gutter);
+    scrollbar-width: none;
+  }
+  .switches button {
+    flex: none;
+    border-color: var(--panel-soft);
+  }
+  .answer {
+    min-height: 9.5rem;
   }
   .breakers {
     position: relative;
