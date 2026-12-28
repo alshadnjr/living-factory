@@ -417,6 +417,10 @@ h1 {
   padding: 0 var(--gutter) 1.75rem;
 }
 .breakers h2 {
+  width: fit-content;
+  margin-left: -0.5rem;
+  padding: 0.3rem 0.5rem;
+  background: var(--floor);
   font-size: 1.125rem;
   letter-spacing: -0.01em;
   margin-bottom: 0.75rem;
@@ -1095,6 +1099,9 @@ dialog li.none {
   .panel {
     padding: 1.25rem var(--gutter) 2.5rem;
     min-height: 0;
+  }
+  .breakers h2 {
+    background: none;
   }
   .switches {
     flex-wrap: nowrap;
