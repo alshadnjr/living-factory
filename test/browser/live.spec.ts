@@ -34,6 +34,9 @@ test("real sensors: readings go over MQTT, through the command, to an answer on 
     await page.getByRole("button", { name: "What's wrong?" }).click();
     await expect(page.locator("#headline")).toHaveText("The oven is jammed.");
     await expect(page.locator("#truth")).toBeHidden();
+    // Later the whole line has stopped. The jammed machine still shows its own stop.
+    await page.waitForTimeout(3000);
+    await expect(page.locator(".reading", { hasText: "Speed" })).toHaveAttribute("data-moved", "");
   } finally {
     clearInterval(sending);
     await plant.endAsync(true);

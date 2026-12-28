@@ -266,7 +266,9 @@ export class Control {
       const { row, path, now, normal } = this.rows[sensor];
       const reading = readings.find((r) => r.sensor === sensor);
       const list = full?.[sensor] ?? [];
-      row.toggleAttribute("data-moved", Boolean(reading && !["steady", "learning"].includes(reading.move)));
+      // A jam stops the whole line in the end, so its own zeros no longer stand out from the rest. They still count here.
+      const far = kind(this.selected) === "machine" && reading && Math.abs(reading.now - reading.normal) > reading.normal * 0.15;
+      row.toggleAttribute("data-moved", Boolean(far || (reading && !["steady", "learning"].includes(reading.move))));
       now.textContent = reading ? withUnit(reading, reading.now) : "no reading";
       normal.textContent = !reading
         ? ""
