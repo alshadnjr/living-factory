@@ -2,7 +2,7 @@ import { type Cause, Checker, LEARN } from "./check.ts";
 import { type Factory, SENSORS } from "./factory.ts";
 import { FAULTS, type Fault, random, randomFault, Simulator } from "./sim.ts";
 
-export type Trial = { truth: Fault | null; answer: { cause: Cause; machine: number } | null; after: number; early: boolean };
+export type Trial = { truth: Fault | null; answer: { cause: Cause; machine: number } | null; after: number; early: boolean; blamed: boolean };
 export type Score = {
   trials: number;
   right: number;
@@ -10,6 +10,8 @@ export type Score = {
   table: Record<string, Record<string, number>>;
   /** The right cause, on the wrong machine. */
   wrongMachine: number;
+  /** Runs of each problem in which a healthy machine was blamed at any time, also after the first answer. */
+  blamed: Record<string, number>;
   /** Middle number of readings between the start of a fault and the first right answer. */
   wait: Record<string, number>;
 };
@@ -26,26 +28,31 @@ export function runTrial(factory: Factory, kind: (typeof FAULTS)[number] | "none
   // On some days the operator slows the line. That must not raise an alarm.
   const slowAt = rng.next() < 0.4 ? LEARN + 5 + Math.floor(rng.next() * 100) : -1;
   const slowTo = 0.7 + rng.next() * 0.25;
+  let said: Pick<Trial, "answer" | "after" | "early"> | null = null;
+  let blamed = false;
   for (let t = 0; t < start + WATCH; t++) {
     if (t === start && truth) sim.break(truth);
     if (t === slowAt) sim.setSpeed = slowTo;
     sim.step().forEach((readings, machine) => {
       for (const sensor of SENSORS) checker.add(machine, sensor, readings[sensor]);
     });
-    const [first] = checker.check();
-    if (first) return { truth, answer: { cause: first.cause, machine: first.machine }, after: t - start, early: t < start };
+    const findings = checker.check();
+    const [first] = findings;
+    if (first) said ??= { answer: { cause: first.cause, machine: first.machine }, after: t - start, early: t < start };
+    blamed ||= findings.some((f) => f.machine !== truth?.machine);
   }
-  return { truth, answer: null, after: WATCH, early: false };
+  return { truth, blamed, ...(said ?? { answer: null, after: WATCH, early: false }) };
 }
 
 export function score(factory: Factory, each: number, firstSeed: number): Score {
-  const result: Score = { trials: 0, right: 0, table: {}, wrongMachine: 0, wait: {} };
+  const result: Score = { trials: 0, right: 0, table: {}, wrongMachine: 0, blamed: {}, wait: {} };
   for (const kind of [...FAULTS, "none"] as const) {
     const row: Record<string, number> = {};
     const waits: number[] = [];
     for (let i = 0; i < each; i++) {
-      const { truth, answer, after, early } = runTrial(factory, kind, firstSeed + result.trials);
+      const { truth, answer, after, early, blamed } = runTrial(factory, kind, firstSeed + result.trials);
       result.trials += 1;
+      result.blamed[kind] = (result.blamed[kind] ?? 0) + Number(blamed);
       const said = early ? "false alarm" : (answer?.cause ?? "none");
       row[said] = (row[said] ?? 0) + 1;
       if (said !== kind) continue;

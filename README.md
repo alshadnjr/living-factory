@@ -121,6 +121,7 @@ Please read this with care:
 - **These are simulated problems.** The same person wrote the simulator and the checker. A real factory is messier, and this has not been tested in one.
 - The checker never sees the simulator. The runs in this table use random seeds that were not used while tuning it.
 - In two of every five runs someone also slows the line down, to try to fool it.
+- **The first answer is not the whole story.** In 48 of the 3,000 bottling runs, and 261 of the 3,000 biscuit runs, a healthy machine was blamed at some point, usually after the right answer. Most of the biscuit ones happen while a motor overheats and slows the line.
 - The worst mistake is calling a failing machine a broken sensor. That happened 16 times in 1,500 machine problems on the bottling line, and 17 times on the biscuit line.
 
 Run it yourself. The tests fail if the published numbers are no longer true.

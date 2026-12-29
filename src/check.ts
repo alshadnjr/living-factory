@@ -131,10 +131,27 @@ export class Checker {
     this.tick += 1;
     this.pace = this.findPace();
     const findings: Finding[] = [];
-    this.factory.machines.forEach((_, machine) => {
-      const readings = this.readings(machine);
-      const verdict = this.judge(readings);
+    const all = this.factory.machines.map((_, machine) => this.readings(machine));
+    const verdicts = all.map((readings) => this.judge(readings));
+    const jammed = this.state.findIndex((s, i) => verdicts[i]?.cause === "jam" || s.said?.cause === "jam");
+    const hot = this.state.findIndex((s) => s.said?.cause === "overheating");
+    const slowing = jammed >= 0 ? jammed : hot;
+    all.forEach((readings, machine) => {
+      let verdict = verdicts[machine] ?? null;
       const state = this.state[machine] as (typeof this.state)[number];
+      // Around a jam the other machines run empty or back up, each at its own time, and cool down. That is not a fault,
+      // so nothing new is said about them until the line runs. Only a dead or frozen sensor still shows.
+      // An overheating motor slows the line too, so there only a change in speed or power is explained away.
+      const explained =
+        jammed >= 0
+          ? verdict?.cause !== "silent" && verdict?.cause !== "stuck"
+          : verdict?.cause === "unsure" || (verdict?.cause === "drift" && (verdict.sensor === "speed" || verdict.sensor === "power"));
+      if (slowing >= 0 && slowing !== machine && explained) {
+        const before = (this.state[slowing]?.since ?? 0) - WINDOW;
+        if (state.said && state.said.since >= before) state.said = undefined;
+        verdict = null;
+        Object.assign(state, { key: "", count: 0 });
+      }
       const key = verdict ? `${verdict.cause}/${verdict.sensor ?? ""}` : "";
       if (key !== state.key) Object.assign(state, { key, count: 1, since: state.key && key ? state.since : this.tick });
       else state.count += 1;

@@ -79,8 +79,21 @@ test("a jam does not get its neighbours blamed", () => {
     line.findings.map((f) => f.machine),
     [2],
   );
-  assert.match(answer("What about the packer?", line.now)!.headline, /It is waiting/);
+  assert.match(answer("What about the packer?", line.now)!.headline, /held up by a jam/);
   assert.equal(line.sim!.rate[0], 0, "the filler backs up");
+  // A visitor asked about the filler and was told it had a worn bearing. The machines stop one by one, so watch the whole way.
+  for (let machine = 0; machine < factory.machines.length; machine++) {
+    for (let seed = 1; seed <= 10; seed++) {
+      const sim = new Line(factory, { simulate: true, seed });
+      const blamed = new Set<number>();
+      sim.break({ kind: "jam", machine });
+      for (let i = 0; i < 150; i++) {
+        sim.step();
+        for (const f of sim.findings) blamed.add(f.machine);
+      }
+      assert.deepEqual([...blamed], [machine], `machine ${machine}, seed ${seed}`);
+    }
+  }
 });
 
 test("questions are answered from the readings, or handed on", () => {

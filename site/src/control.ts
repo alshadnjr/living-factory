@@ -139,6 +139,14 @@ export class Control {
   async ask(question: string) {
     const turn = ++this.question;
     const found = answer(question, this.line.now);
+    if (this.broke && !this.line.findings.length && found?.machine === null && found.verdict === "fine")
+      return this.say({
+        ...found,
+        headline: "It doesn't show yet.",
+        why: "You broke something, but every reading is still close to normal. Ask again in a few seconds.",
+        next: "",
+        verdict: "learning",
+      });
     if (found) return this.reply(found);
     const key = $<HTMLInputElement>("key").value.trim();
     if (!key) {

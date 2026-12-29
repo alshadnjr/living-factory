@@ -105,6 +105,14 @@ export function answer(question: string, now: Now): Answer | null {
     const evidence = now.readings(machine);
     const waiting = evidence.some((r) => r.sensor === "speed" && r.now < r.normal * 0.9);
     const base = { machine, evidence, verdict: "fine" as const };
+    const jam = now.findings.find((f) => f.cause === "jam");
+    if (jam)
+      return {
+        ...base,
+        headline: `The ${name} is held up by a jam.`,
+        why: `${explain(now.factory, jam).headline} The ${name} can only be judged again once the line runs.`,
+        next: explain(now.factory, jam).next,
+      };
     if (waiting)
       return {
         ...base,
@@ -115,7 +123,7 @@ export function answer(question: string, now: Now): Answer | null {
     return { ...base, headline: `The ${name} is running well.`, why: "All of its readings are close to normal.", next: "Nothing to do." };
   }
   if (/\b(why|how do you know|sure|prove|evidence|because)\b/.test(asked)) return { ...top, headline: top.why, why: top.headline };
-  if (/\b(do|fix|next|repair|help)\b/.test(asked)) return { ...top, headline: top.next, why: top.headline };
+  if (/\b(do|fix|next|repair|help|keep|continue|stop)\b/.test(asked)) return { ...top, headline: top.next, why: top.headline };
   if (/\b(wrong|problem|happen\w*|broken|broke|status|ok|okay|fine|sensor|machine|stopp?ed|slow)\b/.test(asked)) return top;
   return null;
 }

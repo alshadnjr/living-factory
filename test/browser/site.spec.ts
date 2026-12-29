@@ -191,6 +191,7 @@ test("night shift is remembered, and copying works", async ({ page, context, bro
 test("the score table matches the recorded file, misses included", async ({ page }) => {
   await open(page);
   await expect(page.locator("#score-of")).toHaveText("2,939 of 3,000 answers were right.");
+  await expect(page.locator("#score-blamed")).toContainText("In 48 of these runs");
   await expect(page.locator("#score-rows tr")).toHaveCount(6);
   await expect(page.locator("#score-rows tr").first()).toContainText("14 × drifting sensor");
   await press(page, "Biscuit line").click();

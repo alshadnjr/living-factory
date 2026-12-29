@@ -30,6 +30,14 @@
       }
     },
     "wrongMachine": 0,
+    "blamed": {
+      "overheating": 17,
+      "bearing": 8,
+      "jam": 1,
+      "stuck": 6,
+      "drift": 4,
+      "none": 12
+    },
     "wait": {
       "overheating": 28,
       "bearing": 14,
@@ -72,6 +80,14 @@
       }
     },
     "wrongMachine": 4,
+    "blamed": {
+      "overheating": 112,
+      "bearing": 47,
+      "jam": 0,
+      "stuck": 33,
+      "drift": 34,
+      "none": 35
+    },
     "wait": {
       "overheating": 28,
       "bearing": 13,

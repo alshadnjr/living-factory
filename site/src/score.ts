@@ -15,6 +15,8 @@ export function scoreTable() {
     [...$("score-lines").children].forEach((b) => b.setAttribute("aria-pressed", String((b as HTMLElement).dataset.id === id)));
     $("score-right").textContent = `${((score.right / score.trials) * 100).toFixed(1)}%`;
     $("score-of").textContent = `${score.right.toLocaleString("en")} of ${score.trials.toLocaleString("en")} answers were right.`;
+    const blamed = Object.values(score.blamed).reduce((a, b) => a + b, 0);
+    $("score-blamed").textContent = `In ${blamed} of these runs, a healthy machine was also blamed at some point.`;
     $("score-rows").replaceChildren(
       ...Object.entries(score.table).map(([kind, row]) => {
         const total = Object.values(row).reduce((a, b) => a + b, 0);
