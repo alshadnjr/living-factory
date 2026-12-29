@@ -235,6 +235,33 @@ test("names stay whole, the opening words clear the factory, and no section cove
   expect(cut).toEqual([]);
 });
 
+test("a chosen fault stays marked while it builds up, until it is fixed", async ({ page }) => {
+  await open(page);
+  const chosen = press(page, "Overheating motor");
+  await chosen.click();
+  await expect(chosen).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#headline")).toHaveText("The fault is building up.");
+  await press(page, "What's wrong?").click();
+  await expect(page.locator("#headline")).toHaveText("It doesn't show yet.");
+  await expect(chosen).toHaveAttribute("aria-pressed", "true");
+  await press(page, "Fix it").click();
+  await expect(chosen).toHaveAttribute("aria-pressed", "false");
+});
+
+test("no machine name covers another on the biscuit line", async ({ page, isMobile }) => {
+  test.skip(isMobile, "A phone shows one name at a time.");
+  await page.setViewportSize({ width: 830, height: 800 });
+  await open(page);
+  await press(page, "Show the biscuit line").click();
+  await expect(page.locator("#names.on span:not([hidden])")).toHaveCount(5);
+  await page.waitForTimeout(1500);
+  const covered = await page.evaluate(() => {
+    const names = [...document.querySelectorAll("#names span:not([hidden])")].map((e) => e.getBoundingClientRect());
+    return names.flatMap((a, i) => names.slice(i + 1).filter((b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom)).length;
+  });
+  expect(covered).toBe(0);
+});
+
 test("the score table matches the recorded file, misses included", async ({ page }) => {
   await open(page);
   await expect(page.locator("#score-of")).toHaveText("2,939 of 3,000 answers were right.");

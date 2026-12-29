@@ -125,12 +125,20 @@ if (world) {
   world.onFrame = () => {
     play();
     if (here !== "floor") return;
-    [...(names.children as HTMLCollectionOf<HTMLElement>)].forEach((name, i) => {
+    const shown = [...(names.children as HTMLCollectionOf<HTMLElement>)].flatMap((name, i) => {
       world.above(i, at);
       // A small screen only has room for the name that matters.
       name.hidden = at.x < 0 || at.x > room || (phone.matches && i !== focus && !name.dataset.found);
+      if (name.hidden) return [];
+      const { offsetWidth: w, offsetHeight: h } = name;
       // Near the edge a name stays whole, instead of being cut off by the panel.
-      name.style.transform = `translate(clamp(0px, ${at.x.toFixed(1)}px - 50%, ${room}px - 100%), ${at.y.toFixed(1)}px) translateY(-100%)`;
+      return [{ name, w, h, x: Math.max(0, Math.min(at.x - w / 2, room - w)), y: at.y - h }];
+    });
+    // From the lowest name up: one that would cover another moves above it.
+    shown.sort((a, b) => b.y - a.y);
+    shown.forEach((one, i) => {
+      for (const other of shown.slice(0, i)) if (one.x < other.x + other.w + 4 && other.x < one.x + one.w + 4 && one.y + one.h + 4 > other.y) one.y = Math.min(one.y, other.y - one.h - 4);
+      one.name.style.transform = `translate(${one.x.toFixed(1)}px, ${one.y.toFixed(1)}px)`;
     });
   };
   addEventListener(

@@ -41,6 +41,8 @@ export class Control {
   onFocus: (machine: number | null) => void = () => {};
   private world: World | null;
   private broke: Fault | null = null;
+  /** True when the visitor picked the fault. A random one stays a secret until they ask. */
+  private chosen = false;
   private brokeAt = 0;
   private ticks = 0;
   private foundAfter = 0;
@@ -112,12 +114,20 @@ export class Control {
     while (fault.machine === before) fault = randomFault(this.factory, picked, this.rng);
     this.line = new Line(this.factory, { simulate: true, seed: Math.floor(this.rng.next() * 1e6) });
     this.broke = { ...fault, strength: 1 };
+    this.chosen = Boolean(kind);
     this.line.break(this.broke);
     this.brokeAt = this.ticks;
     this.foundAfter = 0;
     this.asked = false;
     this.onFocus(null);
-    this.say({ headline: "Something is broken.", why: "The readings are only just starting to change. The checker is watching.", next: "", verdict: "learning", machine: null, evidence: [] });
+    this.say({
+      headline: kind ? "The fault is building up." : "Something is broken.",
+      why: `${kind ? `You chose: ${CAUSE_NAME[kind].toLowerCase()}. ` : ""}The readings are only just starting to change. The checker is watching.`,
+      next: "",
+      verdict: "learning",
+      machine: null,
+      evidence: [],
+    });
     this.refresh();
   }
 
@@ -147,7 +157,7 @@ export class Control {
       return this.say({
         ...found,
         headline: "It doesn't show yet.",
-        why: "You broke something, but every reading is still close to normal. Ask again in a few seconds.",
+        why: "The fault is still building up, and every reading is close to normal. Ask again in a few seconds.",
         next: "",
         verdict: "learning",
       });
@@ -268,7 +278,7 @@ export class Control {
       else tab.removeAttribute("aria-label");
     });
     [...$("switches").children].forEach((element, i) => {
-      if (i < FAULTS.length) element.setAttribute("aria-pressed", String(Boolean(this.broke) && this.asked && FAULTS[i] === this.broke?.kind));
+      if (i < FAULTS.length) element.setAttribute("aria-pressed", String((this.chosen || this.asked) && FAULTS[i] === this.broke?.kind));
     });
     $("ask-main").classList.toggle("call", Boolean(top) && !this.asked);
 
