@@ -84,7 +84,7 @@ function look() {
     else document.body.prepend(scene);
     stage.classList.toggle("holds", inside);
   }
-  $("names").classList.toggle("on", here === "floor");
+  $("names").classList.toggle("on", Boolean(world) && here === "floor");
   for (const link of document.querySelectorAll<HTMLAnchorElement>(".bar nav a[href^='#']")) {
     const box = document.querySelector(link.hash)?.getBoundingClientRect();
     link.classList.toggle("here", Boolean(box && box.top <= middle && box.bottom > middle));

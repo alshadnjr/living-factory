@@ -252,8 +252,9 @@ test("no machine name covers another on the biscuit line", async ({ page, isMobi
   test.skip(isMobile, "A phone shows one name at a time.");
   await page.setViewportSize({ width: 830, height: 800 });
   await open(page);
+  test.skip(((await page.locator("#hero-note").textContent()) ?? "").includes("can't show the 3D picture"), "This browser has no 3D, so there are no names.");
   await press(page, "Show the biscuit line").click();
-  await expect(page.locator("#names.on span:not([hidden])")).toHaveCount(5);
+  await expect(page.locator('#names.on span[style*="translate"]:not([hidden])')).toHaveCount(5);
   await page.waitForTimeout(1500);
   const covered = await page.evaluate(() => {
     const names = [...document.querySelectorAll("#names span:not([hidden])")].map((e) => e.getBoundingClientRect());
@@ -323,4 +324,6 @@ test("works without 3D", async ({ page }) => {
   await found(page);
   await press(page, "What's wrong?").click();
   await expect(page.locator("#headline")).toContainText("sensor is stuck");
+  // With no picture to sit on, the names would pile up in the corner.
+  await expect(page.locator("#names")).toHaveCSS("opacity", "0");
 });
