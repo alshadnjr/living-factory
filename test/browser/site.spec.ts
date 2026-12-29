@@ -188,6 +188,53 @@ test("night shift is remembered, and copying works", async ({ page, context, bro
   if (browserName === "chromium") expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("npx skills add alshadnjr/living-factory");
 });
 
+test("another line starts clean", async ({ page }) => {
+  await open(page);
+  await press(page, "Jam").click();
+  await found(page);
+  await press(page, "What's wrong?").click();
+  await page.locator("#question").fill("How is the packer?");
+  await press(page, "Show the biscuit line").click();
+  await expect(page.locator("#headline")).toHaveText("All machines are running well.");
+  await expect(page.locator("#truth")).toBeHidden();
+  await expect(page.locator("#question")).toHaveValue("");
+  await expect(page.locator("#hero-note")).toContainText("Biscuit line");
+  await expect(page.locator(".steps h3").first()).toHaveText("The stamping press's heat is climbing.");
+  await expect(page.locator("#score-of")).toHaveText("2,908 of 3,000 answers were right.");
+});
+
+test("names stay whole, the opening words clear the factory, and no section covers another", async ({ page, isMobile }) => {
+  await open(page);
+  const small = await page.evaluate(
+    () => (document.querySelector(".how-panel") as HTMLElement).getBoundingClientRect().top - (document.querySelector("#floor") as HTMLElement).getBoundingClientRect().bottom,
+  );
+  expect(small).toBeGreaterThanOrEqual(-1);
+  for (const width of isMobile ? [320, 375] : [830, 900, 1024, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    const tight = await page.evaluate(() => {
+      const right = (e: Element) => {
+        const range = document.createRange();
+        range.selectNodeContents(e);
+        return range.getBoundingClientRect().right;
+      };
+      const words = innerWidth > 820 ? [...document.querySelectorAll(".hero-text :is(p, li)")].filter((e) => right(e) > innerWidth * 0.41) : [];
+      return [...words, ...[...document.querySelectorAll(".gauge b")].filter((e) => right(e) > (e.parentElement as HTMLElement).getBoundingClientRect().right)].map((e) => e.textContent);
+    });
+    expect(tight, `width ${width}`).toEqual([]);
+  }
+  await press(page, "Jam").click();
+  await found(page);
+  await press(page, "What's wrong?").click();
+  await page.waitForTimeout(1000);
+  const cut = await page.evaluate(() => {
+    const frame = (document.querySelector("#names") as HTMLElement).getBoundingClientRect();
+    return [...document.querySelectorAll<HTMLElement>("#names span:not([hidden])")]
+      .filter((e) => e.getBoundingClientRect().left < frame.left - 1 || e.getBoundingClientRect().right > frame.right + 1)
+      .map((e) => e.textContent);
+  });
+  expect(cut).toEqual([]);
+});
+
 test("the score table matches the recorded file, misses included", async ({ page }) => {
   await open(page);
   await expect(page.locator("#score-of")).toHaveText("2,939 of 3,000 answers were right.");

@@ -47,23 +47,18 @@ export async function motion(onStory: (progress: number) => void) {
     magnets();
   }
 
-  const lines = (target: string, extra: gsap.TweenVars = {}) =>
-    SplitText.create(target, {
-      type: "lines",
-      linesClass: "line",
-      mask: "lines",
-      autoSplit: true,
-      onSplit: (self) => gsap.from(self.lines, { yPercent: 105, duration: 1, ease: "power4.out", stagger: 0.1, ...extra }),
-    });
-  // Machines land on the floor while the words rise.
-  lines("#title", { delay: 0.1 });
-  gsap.from(".hero .rise", { y: 24, autoAlpha: 0, duration: 0.8, ease: "power3.out", stagger: 0.1, delay: 0.55 });
   gsap.to(".hero-text", { yPercent: -18, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
 
-  for (const id of ["#score-title", "#yours-title"]) lines(id, { scrollTrigger: { trigger: id, start: "top 85%", once: true } });
+  // Nothing waits unseen for its turn: words and cards are there from the start, and only move into place.
+  for (const id of ["#score-title", "#yours-title"])
+    SplitText.create(id, {
+      type: "lines",
+      autoSplit: true,
+      onSplit: (self) => gsap.from(self.lines, { y: 48, duration: 1, ease: "power4.out", stagger: 0.1, scrollTrigger: { trigger: id, start: "top 85%", once: true } }),
+    });
   // The last words grow as wide as the page.
   gsap.from("#end-title", { scaleX: 0.55, transformOrigin: "left", ease: "none", scrollTrigger: { trigger: ".end", start: "top 80%", end: "top 10%", scrub: true } });
-  gsap.from(".ways article", { y: 48, autoAlpha: 0, duration: 0.8, ease: "power3.out", stagger: 0.12, scrollTrigger: { trigger: ".ways", start: "top 82%", once: true } });
+  gsap.from(".ways article", { y: 48, duration: 0.8, ease: "power3.out", stagger: 0.12, scrollTrigger: { trigger: ".ways", start: "top 82%", once: true } });
 
   const table = document.querySelector(".score table") as HTMLElement;
   table.classList.add("wait");

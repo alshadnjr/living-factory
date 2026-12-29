@@ -11,6 +11,7 @@ const said = (cause: string) => (cause === "none" ? "nothing wrong" : cause === 
 export function scoreTable() {
   const all = recorded as unknown as Record<string, Score>;
   const show = (id: string) => {
+    if (!all[id]) return;
     const score = all[id] as Score;
     [...$("score-lines").children].forEach((b) => b.setAttribute("aria-pressed", String((b as HTMLElement).dataset.id === id)));
     $("score-right").textContent = `${((score.right / score.trials) * 100).toFixed(1)}%`;
@@ -42,4 +43,5 @@ export function scoreTable() {
     $("score-lines").append(choice);
   }
   show("bottling");
+  return show;
 }

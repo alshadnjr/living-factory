@@ -352,14 +352,6 @@ kbd {
   transform: scale(0.97);
 }
 
-/* Room for the tails of letters such as g, which the line mask would cut off. */
-.line {
-  padding-bottom: 0.16em;
-}
-.line-mask {
-  margin-bottom: -0.16em;
-}
-
 /* Hero */
 .hero {
   min-height: 100svh;
@@ -383,7 +375,8 @@ h1 {
 }
 .hero-text p {
   margin: 1.6rem 0 2rem;
-  max-width: 30rem;
+  /* The factory starts at 40% of the width. */
+  max-width: min(30rem, 34vw);
   font-size: 1.2rem;
   line-height: 1.45;
 }
@@ -397,8 +390,43 @@ h1 {
   font-size: 0.9375rem;
   color: var(--soft);
 }
-.js .hero:not(.ready) :is(h1, .rise) {
-  opacity: 0;
+.tries {
+  list-style: none;
+  counter-reset: try;
+  padding: 0;
+  margin: -0.75rem 0 2rem;
+  max-width: min(30rem, 34vw);
+  display: grid;
+  gap: 0.5rem;
+}
+.tries li {
+  counter-increment: try;
+  display: grid;
+  grid-template-columns: 1.6rem 1fr;
+  gap: 0.6rem;
+  font-weight: 560;
+  line-height: 1.6rem;
+}
+.tries li::before {
+  content: counter(try);
+  height: 1.6rem;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--floor);
+  font-size: 0.875rem;
+  text-align: center;
+}
+/* The words can be read from the first moment. They only settle into place. */
+.hero :is(h1, .rise) {
+  animation: settle 0.9s var(--ease) both;
+}
+.hero .rise {
+  animation-delay: 0.08s;
+}
+@keyframes settle {
+  from {
+    transform: translateY(28px);
+  }
 }
 
 /* The factory floor and its control panel */
@@ -1052,6 +1080,13 @@ dialog li.none {
   .bar nav {
     display: none;
   }
+  .how-panel {
+    padding-inline: 1.5rem;
+  }
+  .gauge b {
+    left: 0.4rem;
+    font-size: 0.75rem;
+  }
   .ways {
     grid-template-columns: 1fr;
     gap: 3rem;
@@ -1077,6 +1112,19 @@ dialog li.none {
   .hero-text p {
     font-size: 1.0625rem;
     margin: 1rem 0 1.4rem;
+  }
+  .hero-text :is(p, .tries) {
+    max-width: 30rem;
+  }
+  .tries {
+    margin: -0.6rem 0 1.2rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+  }
+  .tries li {
+    grid-template-columns: 1.6rem auto;
+    gap: 0.4rem;
   }
   .floor {
     display: block;
@@ -1185,6 +1233,12 @@ dialog li.none {
     position: static;
     height: auto;
     min-height: 100svh;
+  }
+  @media (max-width: 820px) {
+    .how-panel {
+      position: static;
+      margin-top: 42svh;
+    }
   }
   .steps {
     gap: 1.75rem;

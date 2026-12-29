@@ -79,6 +79,10 @@ export class Control {
     this.line = new Line(factory, { simulate: !this.real });
     this.broke = null;
     this.asked = false;
+    // A question about the old line must not be answered on this one.
+    this.question++;
+    $<HTMLInputElement>("question").value = "";
+    $("story-name").textContent = (factory.machines[1] ?? factory.machines[0])?.name.toLowerCase() ?? "machine";
     this.world?.load(factory);
     $("line-name").textContent = factory.name;
     $("source").textContent = this.real ? "Your sensors" : "Simulated, 4 times faster";

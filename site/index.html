@@ -41,7 +41,12 @@
       <section class="hero" data-world="hero">
         <div class="hero-text">
           <h1 id="title">Ask your factory what's wrong.</h1>
-          <p class="rise">See a production line live in 3D. When something breaks, ask. You get a plain answer, with the readings that prove it.</p>
+          <p class="rise" id="hero-lead">This is a demo factory, live in 3D.</p>
+          <ol class="tries rise" id="tries">
+            <li>Break something</li>
+            <li>Ask what's wrong</li>
+            <li>Read the answer</li>
+          </ol>
           <div class="actions rise">
             <button class="push" id="hero-break" type="button" data-magnetic><span>Break something</span></button>
             <a class="link" href="https://github.com/alshadnjr/living-factory">Star it on GitHub</a>
@@ -97,7 +102,7 @@
             <h2 id="how-title">Is it the machine, or only the sensor?</h2>
             <ol class="steps">
               <li>
-                <h3>The capper's heat is climbing.</h3>
+                <h3>The <span id="story-name">capper</span>'s heat is climbing.</h3>
                 <p>An ordinary alarm goes off here, and someone stops the line.</p>
               </li>
               <li>

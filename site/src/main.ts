@@ -38,13 +38,13 @@ control.onFocus = (machine) => {
   aim();
 };
 control.open(bottling as Factory);
-scoreTable();
+const showScore = scoreTable();
 
 /** Points the camera for the part of the page that is on screen. */
 function aim() {
   if (!world) return;
   const small = phone.matches;
-  if (here === "hero") world.shot = small ? { focus: null, w: 1, h: 0.5, turn: 0, tilt: 0, x: 0, y: 0.2 } : { focus: null, w: 0.66, h: 0.95, turn: 0, tilt: 0, x: 0.19, y: 0.03 };
+  if (here === "hero") world.shot = small ? { focus: null, w: 1, h: 0.5, turn: 0, tilt: 0, x: 0, y: 0.23 } : { focus: null, w: 0.66, h: 0.95, turn: 0, tilt: 0, x: 0.19, y: 0.03 };
   else if (here === "floor") {
     const side = small ? 0 : $("panel").offsetWidth / innerWidth;
     world.shot = small ? { focus, w: 1, h: 0.44, turn: 0, tilt: 0, x: 0, y: -0.27 } : { focus, w: 1 - side, h: 0.86, turn: focus === null ? -0.12 : -0.2, tilt: 0, x: -side / 2, y: -0.05 };
@@ -104,9 +104,13 @@ addEventListener(
 );
 
 let width = 0;
+/** How wide the part of the picture beside the panel is. */
+let room = 0;
 function resize() {
   const { clientWidth, clientHeight } = scene;
-  $("names").style.right = phone.matches ? "0" : `${$("panel").offsetWidth}px`;
+  const covered = phone.matches ? 0 : $("panel").offsetWidth;
+  $("names").style.right = `${covered}px`;
+  room = clientWidth - covered;
   // Phones change the height while scrolling. Only a new width is worth drawing everything again.
   if (clientWidth !== width || !phone.matches) world?.resize(clientWidth, clientHeight);
   width = clientWidth;
@@ -124,8 +128,9 @@ if (world) {
     [...(names.children as HTMLCollectionOf<HTMLElement>)].forEach((name, i) => {
       world.above(i, at);
       // A small screen only has room for the name that matters.
-      name.hidden = phone.matches && i !== focus && !name.dataset.found;
-      name.style.transform = `translate(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px) translate(-50%, -100%)`;
+      name.hidden = at.x < 0 || at.x > room || (phone.matches && i !== focus && !name.dataset.found);
+      // Near the edge a name stays whole, instead of being cut off by the panel.
+      name.style.transform = `translate(clamp(0px, ${at.x.toFixed(1)}px - 50%, ${room}px - 100%), ${at.y.toFixed(1)}px) translateY(-100%)`;
     });
   };
   addEventListener(
@@ -178,6 +183,9 @@ $("end-break").addEventListener("click", () => breakIt());
 // Other factories.
 function openFactory(factory: Factory) {
   control.open(factory);
+  showScore(factory.id);
+  $("file-problems").replaceChildren();
+  $("hero-note").textContent = `${factory.name}, with simulated readings. Time runs four times faster here.`;
   $("other-line").textContent = factory.id === "bottling" ? "Show the biscuit line" : "Show the bottling line";
   goTo("floor");
 }
@@ -241,6 +249,8 @@ if (local) {
   const factory = (await (await fetch("/factory.json")).json()) as Factory;
   control.open(factory);
   $("hero-note").textContent = local === "sensors" ? `${factory.name}, live from your sensors.` : `${factory.name}, with simulated readings. Time runs four times faster here.`;
+  $("hero-lead").textContent = local === "sensors" ? "This is your line, live in 3D. When something breaks, ask what's wrong." : "This is your line, with made-up readings.";
+  $("tries").hidden = local === "sensors";
   if (local === "sensors") {
     for (const id of ["hero-break", "end-break"]) $(id).hidden = true;
     const stream = new EventSource("/readings");
